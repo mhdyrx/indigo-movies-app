@@ -1,0 +1,115 @@
+:root {
+  --color-background: #212121;
+  --color-surface: #2c2c2c;
+  --color-accent: #bac8ff;
+  --color-text: #ffffff;
+
+  --border-radius-surface: 1.5rem;
+  --padding-container: 2rem;
+  --padding-surface: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  font-family: "Lato", sans-serif;
+  background-color: var(--color-background);
+  min-height: 100vh;
+}
+
+.container {
+  margin: 0 auto;
+
+  width: 100%;
+  height: 100%;
+  max-width: 75rem;
+
+  padding: var(--padding-container);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-list-container {
+  padding: var(--padding-surface);
+  background-color: var(--color-surface);
+  border-radius: 50rem;
+  width: 100%;
+
+  height: 5rem;
+}
+
+.nav-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 2rem;
+  padding: 0 1rem;
+
+  list-style: none;
+  color: var(--color-text);
+}
+
+.nav-search-container {
+  background-color: var(--color-surface);
+  border-radius: 100%;
+  padding: var(--padding-surface);
+
+  height: 5rem;
+
+  transition: background-color 0.2s;
+}
+
+.nav-search-container:hover .nav-search-button {
+  transform: scale(1.1);
+}
+
+.nav-search-button {
+  display: block;
+  height: 2rem;
+  width: 2rem;
+  color: var(--color-accent);
+
+  transition: color 0.2s;
+  transition: transform 0.2s;
+}
+
+.nav-list li a:link,
+.nav-list li a:visited {
+  text-decoration: none;
+  color: var(--color-text);
+
+  transition: color 0.2s;
+}
+
+.nav-list li a:hover,
+.nav-list li a:active {
+  color: var(--color-accent);
+}
+
+.nav-list-title {
+  display: block;
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: 1.5rem;
+
+  margin-right: auto;
+}
+
+.nav-list-title::selection {
+  background-color: var(--color-accent);
+}
