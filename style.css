@@ -66,26 +66,67 @@ body {
 
 .nav-search-container {
   background-color: var(--color-surface);
+  border-radius: 100rem;
+
+  display: flex;
+  justify-content: flex-end;
+  transition: box-shadow 0.2s;
+}
+
+.nav-search-input {
+  margin-right: auto;
+  background-color: var(--color-surface);
+  caret-color: #777;
+  border: none;
+  border-radius: 100rem;
+  padding: 0 2rem;
+  width: 15rem;
+  color: var(--color-text);
+
+  transition:
+    width 0.3s ease,
+    opacity 0.2s ease,
+    padding 0.3s ease;
+}
+
+.nav-search-input:focus {
+  outline: none;
+}
+
+.hidden {
+  width: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+.nav-search-container:focus-within {
+  box-shadow: var(--color-accent) 0px 0px 0px 1.5px;
+}
+
+.nav-search-button {
+  background-color: var(--color-surface);
   border-radius: 100%;
   padding: var(--padding-surface);
 
   height: 5rem;
 
+  border: none;
+  background-color: var(--color-surface);
+
   transition: background-color 0.2s;
 }
 
-.nav-search-container:hover .nav-search-button {
-  transform: scale(1.1);
-}
-
-.nav-search-button {
+.nav-search-button-svg {
   display: block;
   height: 2rem;
   width: 2rem;
   color: var(--color-accent);
 
-  transition: color 0.2s;
   transition: transform 0.2s;
+}
+
+.nav-search-button:hover .nav-search-button-svg {
+  transform: scale(1.1);
 }
 
 .nav-list li a:link,
