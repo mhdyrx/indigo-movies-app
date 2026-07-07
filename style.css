@@ -165,14 +165,16 @@ body {
 
   padding: var(--padding-surface);
 
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+
+  gap: 2rem;
 }
 
 .movie-card {
   position: relative;
 
-  width: 17rem;
+  width: 15rem;
   overflow: hidden;
   border-radius: var(--border-radius-surface);
 }
@@ -202,20 +204,21 @@ body {
 
   width: 100%;
 
-  background: linear-gradient(#00000020, #000);
-  backdrop-filter: blur(2px);
+  background: linear-gradient(#00000000, #000000bb 50%);
 }
 
 .movie-information-title {
   letter-spacing: 1px;
-  font-size: 2.5rem;
+  font-size: 1.875rem;
   font-weight: 600;
+  line-height: 1;
 }
 
 .movie-information-category {
   color: #adb5bd;
   font-size: 0.875rem;
   font-weight: 400;
+  margin-top: 0.1rem;
 }
 
 .movie-information-details {
@@ -232,7 +235,7 @@ body {
 
   padding: 0.3rem 0.875rem;
   border-radius: 100rem;
-  margin-top: 0.3rem;
+  margin-top: 0.1rem;
 
   display: flex;
   justify-content: center;
@@ -252,7 +255,7 @@ body {
 .movie-plot {
   color: var(--color-text);
   font-weight: 300;
-  line-height: 1.7;
+  line-height: 1.5;
   font-size: 1rem;
 
   position: absolute;

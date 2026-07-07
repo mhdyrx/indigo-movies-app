@@ -1,69 +1,119 @@
 "use strict";
 
-const API_KEY = "a53223e1";
-const API_URL = "http://www.omdbapi.com/?i=tt3896198&apikey=";
+const API_KEY = "&apikey=a53223e1";
+const API_URL = "http://www.omdbapi.com/?s=";
 
 const searchInput = document.querySelector(".nav-search-input");
 const searchBtn = document.querySelector(".nav-search-button");
 const searchBtnContainer = document.querySelector(".nav-search-container");
 const movieCards = document.querySelectorAll(".movie-card");
+const moviesContainer = document.querySelector(".movies-container");
 
-const renderData = function (markup) {};
+const renderData = function (markup) {
+  moviesContainer.insertAdjacentHTML("beforeend", markup);
+};
 
 const generateCardMarkup = function (data) {
   const markup = `
-    <div class="movie-card">
-      <img
-        class="movie-card-image"
-        src="${data.Poster}"
-        alt=""
-      />
-      <div class="movie-information">
-        <p class="movie-information-title">Hannibal</p>
-        <p class="movie-information-category">Crime - Drama - Thriller</p>
-        <div class="movie-information-details">
-          <p class="movie-information-rated details">R</p>
-          <p class="movie-information-runtime details">2h 11m</p>
-          <p class="movie-information-imdb-ratings details">6.8</p>
+      <div class="movie-card">
+        <img
+          class="movie-card-image"
+          src="${data.primaryImage.url}"
+          alt="${data.originalTitle} ${data.type}"
+        />
+        <div class="movie-information">
+          <p class="movie-information-title">${data.originalTitle}</p>
+          <p class="movie-information-category">${data.genres
+            .slice(0, 3)
+            .map((genre) => genre)
+            .join(" - ")}</p>
+          <div class="movie-information-details">
+            <p class="movie-information-runtime details">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="runtime-icon details-icon"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" /></svg
+              >${Math.floor(data.runtimeSeconds / 60 / 60) ? Math.floor(data.runtimeSeconds / 60 / 60) + "hr" : ""} ${(data.runtimeSeconds / 60) % 60 ? ((data.runtimeSeconds / 60) % 60) + "min" : ""}
+            </p>
+            <p class="movie-information-imdb-ratings details">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="ratings-icon details-icon"
+              >
+                <path
+                  d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+                /></svg
+              >${data.rating?.aggregateRating || ""}
+            </p>
+          </div>
         </div>
-      </div>
-      <p class="movie-plot hidden-plot">
-        Living in exile, Dr. Hannibal Lecter tries to reconnect with now
-        disgraced F.B.I. Agent Clarice Starling, and finds himself a target
-        of revenge from a powerful victim.
-      </p>
-    </div>`;
+        <p class="movie-plot hidden-plot">
+          ${data.plot}
+        </p>
+      </div>`;
+
+  return markup;
 };
 
-const getData = async function (dataUrl, apiKey) {
-  const response = await fetch(`${dataUrl}${apiKey}`);
-  const data = await response.json();
-
-  const markup = generateCardMarkup(data);
-
-  renderData(markup);
-
-  console.log(data);
+const getData = async function (query = undefined) {
+  if (!query) {
+    const response = await fetch(`https://api.imdbapi.dev/titles`);
+    const data = await response.json();
+    data.titles.slice(0, 12).forEach((info) => {
+      const markup = generateCardMarkup(info);
+      renderData(markup);
+    });
+  } else {
+    const response = await fetch(
+      `https://api.imdbapi.dev/search/titles?query=${query}`,
+    );
+    const data = await response.json();
+    data.titles.slice(0, 12).forEach((info) => {
+      const markup = generateCardMarkup(info);
+      renderData(markup);
+    });
+  }
 };
 
-getData(API_URL, API_KEY);
-
-searchBtn.addEventListener("click", function () {
+searchBtn.addEventListener("click", function (e) {
   if (!searchInput.value) searchInput.classList.toggle("hidden");
+  const query = searchInput.value;
+  if (!query) return;
+  getData(query);
 });
 
-movieCards.forEach((card) =>
-  card.addEventListener("mouseover", function () {
-    const plot = card.querySelector(".movie-plot");
-    if (!plot) return;
-    plot.classList.toggle("hidden-plot");
-  }),
+const togglePlotClass = function (e) {
+  const card = e.target.closest(".movie-card");
+  if (!card) return;
+  const plot = card.querySelector(".movie-plot");
+  if (!plot) return;
+  plot.classList.toggle("hidden-plot");
+};
+
+["mouseover", "mouseout"].forEach((event) =>
+  moviesContainer.addEventListener(event, togglePlotClass),
 );
 
-movieCards.forEach((card) =>
-  card.addEventListener("mouseout", function () {
-    const plot = card.querySelector(".movie-plot");
-    if (!plot) return;
-    plot.classList.toggle("hidden-plot");
-  }),
-);
+const init = function () {
+  getData();
+};
+
+init();
