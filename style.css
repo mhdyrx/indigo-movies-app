@@ -177,6 +177,8 @@ body {
   width: 15rem;
   overflow: hidden;
   border-radius: var(--border-radius-surface);
+
+  cursor: pointer;
 }
 
 .movie-card-image {
@@ -208,10 +210,10 @@ body {
 }
 
 .movie-information-title {
-  letter-spacing: 1px;
-  font-size: 1.875rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
+  margin-bottom: 0.2rem;
 }
 
 .movie-information-category {
@@ -268,4 +270,18 @@ body {
 
 .hidden-plot {
   opacity: 0;
+}
+
+.error-text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-top: 5%;
+
+  color: #adb5bd;
+}
+
+.hidden-details {
+  display: none;
 }

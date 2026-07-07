@@ -8,6 +8,12 @@ const searchBtn = document.querySelector(".nav-search-button");
 const searchBtnContainer = document.querySelector(".nav-search-container");
 const movieCards = document.querySelectorAll(".movie-card");
 const moviesContainer = document.querySelector(".movies-container");
+const errorText = document.querySelector(".error-text");
+
+const renderError = function (message) {
+  errorText.textContent = message;
+  errorText.classList.remove("hidden-details");
+};
 
 const renderData = function (markup) {
   moviesContainer.insertAdjacentHTML("beforeend", markup);
@@ -23,12 +29,16 @@ const generateCardMarkup = function (data) {
         />
         <div class="movie-information">
           <p class="movie-information-title">${data.originalTitle}</p>
-          <p class="movie-information-category">${data.genres
-            .slice(0, 3)
-            .map((genre) => genre)
-            .join(" - ")}</p>
+          <p class="movie-information-category">${
+            data.genres
+              ? data.genres
+                  .slice(0, 3)
+                  .map((genre) => genre)
+                  .join(" - ")
+              : data.startYear
+          }</p>
           <div class="movie-information-details">
-            <p class="movie-information-runtime details">
+            <p class="movie-information-runtime details ${data.runtimeSeconds ? "" : "hidden-details"}">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -39,13 +49,13 @@ const generateCardMarkup = function (data) {
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="runtime-icon details-icon"
+                class="runtime-icon details-icon "
               >
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 6v6l4 2" /></svg
               >${Math.floor(data.runtimeSeconds / 60 / 60) ? Math.floor(data.runtimeSeconds / 60 / 60) + "hr" : ""} ${(data.runtimeSeconds / 60) % 60 ? ((data.runtimeSeconds / 60) % 60) + "min" : ""}
             </p>
-            <p class="movie-information-imdb-ratings details">
+            <p class="movie-information-imdb-ratings details ${data.rating?.aggregateRating ? "" : "hidden-details"}">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -66,7 +76,7 @@ const generateCardMarkup = function (data) {
           </div>
         </div>
         <p class="movie-plot hidden-plot">
-          ${data.plot}
+          ${data.plot ? data.plot : ""}
         </p>
       </div>`;
 
@@ -74,30 +84,61 @@ const generateCardMarkup = function (data) {
 };
 
 const getData = async function (query = undefined) {
-  if (!query) {
-    const response = await fetch(`https://api.imdbapi.dev/titles`);
-    const data = await response.json();
-    data.titles.slice(0, 12).forEach((info) => {
-      const markup = generateCardMarkup(info);
-      renderData(markup);
-    });
-  } else {
-    const response = await fetch(
-      `https://api.imdbapi.dev/search/titles?query=${query}`,
-    );
-    const data = await response.json();
-    data.titles.slice(0, 12).forEach((info) => {
-      const markup = generateCardMarkup(info);
-      renderData(markup);
-    });
+  try {
+    if (!query) {
+      const response = await fetch(`https://api.imdbapi.dev/titles`);
+
+      if (!response.ok)
+        throw new Error("Something went wrong. please try again.");
+
+      const data = await response.json();
+
+      if (!data) throw new Error("No results found.");
+
+      data.titles.forEach((info) => {
+        const markup = generateCardMarkup(info);
+        renderData(markup);
+      });
+    } else {
+      const response = await fetch(
+        `https://api.imdbapi.dev/search/titles?query=${query}`,
+      );
+
+      if (!response.ok)
+        throw new Error("Something went wrong. please try again.");
+
+      const data = await response.json();
+
+      if (!data) throw new Error("No results found.");
+
+      moviesContainer.innerHTML = "";
+      data.titles.forEach((info) => {
+        const markup = generateCardMarkup(info);
+        renderData(markup);
+      });
+    }
+  } catch (err) {
+    renderError(err.message);
+    console.error(err);
   }
 };
+
+searchInput.addEventListener("keydown", function (e) {
+  if (!searchInput.value) return;
+  if (e.key === "Enter") {
+    const query = searchInput.value;
+    if (!query) return;
+    getData(query);
+    searchInput.value = "";
+  }
+});
 
 searchBtn.addEventListener("click", function (e) {
   if (!searchInput.value) searchInput.classList.toggle("hidden");
   const query = searchInput.value;
   if (!query) return;
   getData(query);
+  searchInput.value = "";
 });
 
 const togglePlotClass = function (e) {
