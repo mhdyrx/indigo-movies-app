@@ -152,7 +152,11 @@ body {
   margin-right: auto;
 }
 
-.nav-list-title::selection {
+.nav-list-title span {
+  color: var(--color-accent);
+}
+
+*::selection {
   background-color: var(--color-accent);
 }
 
@@ -226,9 +230,23 @@ body {
   background-color: #2c2c2cac;
   color: #eee;
 
-  padding: 0.3rem 1rem;
+  padding: 0.3rem 0.875rem;
   border-radius: 100rem;
   margin-top: 0.3rem;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.details-icon {
+  width: 1rem;
+  color: var(--color-accent);
+}
+
+.movie-information-rated {
+  color: var(--color-accent);
 }
 
 .movie-plot {
